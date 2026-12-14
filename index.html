@@ -165,6 +165,9 @@
   td.num { text-align: right; white-space: nowrap; }
   td.acc { white-space: nowrap; text-align: right; }
   .ellipsis { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grupo-reg { margin-bottom: 16px; }
+  .grupo-head { display: flex; align-items: center; gap: 8px; padding: 6px 2px 8px; cursor: pointer; user-select: none; font-size: 13px; }
+  .grupo-head svg { width: 16px; height: 16px; color: var(--gris); }
   .table-foot { padding: 10px 14px; color: var(--gris); font-size: 12px; }
 
   /* ===== Equipos ===== */
@@ -852,7 +855,8 @@ function dibujarTablaRegistros() {
   const th = COLS_REG.map(([k, l]) => k
     ? `<th data-col="${k}">${l}<span class="ord">${S.orden.col === k ? (S.orden.dir > 0 ? '▲' : '▼') : ''}</span></th>`
     : '<th class="nosort"></th>').join('');
-  const filas = r.map(x => `
+  const filas = r.map(filaReg).join('');
+  function filaReg(x) { return `
     <tr onclick="verRegistro('${esc(x.ID)}')">
       <td><b>${esc(x.ID)}</b></td>
       <td>${fFechaReg(x)}</td>
@@ -867,12 +871,33 @@ function dibujarTablaRegistros() {
         <button class="btn icon ghost ed" title="Editar" onclick="editarRegistro('${esc(x.ID)}')"><i data-lucide="pencil"></i></button>
         <button class="btn icon ghost ed" title="Eliminar" onclick="borrarRegistro('${esc(x.ID)}')"><i data-lucide="trash-2"></i></button>
       </td>
-    </tr>`).join('');
+    </tr>`; }
   const total = r.reduce((s, x) => s + costoDe(x), 0);
   const horas = r.reduce((s, x) => s + paradaDe(x), 0);
-  cont.innerHTML = `<div class="table-wrap"><table><thead><tr>${th}</tr></thead><tbody>
-    ${filas || `<tr><td colspan="10">${vacio('search', 'Sin resultados', 'Probá con otros filtros.')}</td></tr>`}
-    </tbody></table><div class="table-foot">${r.length} de ${S.registros.length} trabajos · Costo ${fPesos(total)} · Parada ${fNum(horas)} h</div></div>`;
+  const pie = `<div class="table-foot">${r.length} de ${S.registros.length} trabajos · Costo ${fPesos(total)} · Parada ${fNum(horas)} h</div>`;
+  if (!filas) {
+    cont.innerHTML = `<div class="table-wrap"><table><thead><tr>${th}</tr></thead><tbody><tr><td colspan="10">${vacio('search', 'Sin resultados', 'Probá con otros filtros.')}</td></tr></tbody></table>${pie}</div>`;
+  } else {
+    const base = lista('Estados de registro');
+    const orden = ['Pendiente', 'En curso'];
+    base.concat(r.map(x => x.Estado)).forEach(e => { if (e && e !== 'Terminado' && orden.indexOf(e) < 0) orden.push(e); });
+    orden.push('Terminado');
+    if (r.some(x => !x.Estado)) orden.push('');
+    S.colapsados = S.colapsados || {};
+    const fila = x => filaReg(x);
+    cont.innerHTML = orden.map(est => {
+      const g = r.filter(x => (x.Estado || '') === est);
+      if (!g.length) return '';
+      const cerrado = !!S.colapsados[est];
+      return `<div class="grupo-reg">
+        <div class="grupo-head" data-est="${esc(est)}"><i data-lucide="${cerrado ? 'chevron-right' : 'chevron-down'}"></i>${est ? chipEstado(est) : '<span class="chip gris">Sin estado</span>'}<span class="muted">${g.length} ${g.length === 1 ? 'trabajo' : 'trabajos'}</span></div>
+        ${cerrado ? '' : `<div class="table-wrap"><table><thead><tr>${th}</tr></thead><tbody>${g.map(fila).join('')}</tbody></table></div>`}
+      </div>`;
+    }).join('') + `<div class="table-wrap">${pie}</div>`;
+    $$('#tablaReg .grupo-head').forEach(h => h.onclick = () => {
+      const e = h.dataset.est; S.colapsados[e] = !S.colapsados[e]; dibujarTablaRegistros();
+    });
+  }
   $$('#tablaReg th[data-col]').forEach(h => h.onclick = () => {
     const c = h.dataset.col;
     S.orden = { col: c, dir: S.orden.col === c ? -S.orden.dir : (c === 'Fecha' || c === 'ID' || c.startsWith('_') ? -1 : 1) };
