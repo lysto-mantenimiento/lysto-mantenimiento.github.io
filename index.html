@@ -336,6 +336,7 @@
     .search input { min-width: 160px; }
   }
   .solo-movil { display: none !important; }
+  .logo-movil { display: none; }
 
   /* ===== Celular ===== */
   @media (max-width: 700px) {
@@ -369,6 +370,11 @@
     .page-head { margin-bottom: 14px; }
     .page-head .btn.primary { width: 100%; justify-content: center; }
     .page-head > *, .toolbar { max-width: 100%; min-width: 0; }
+    .page-head { flex-wrap: wrap; align-items: flex-start; }
+    .page-head > div:first-child { flex: 1 1 0; }
+    .logo-movil { display: flex; flex-direction: column; align-items: center; flex: none; order: 0; margin-top: -2px; }
+    .logo-movil img { width: 78px; display: block; }
+    .logo-movil span { font: 600 8.5px Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); margin-top: 3px; }
     .seg { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
     .seg button { white-space: nowrap; flex: none; }
 
@@ -719,6 +725,8 @@ function sinPermiso() {
 
 window.addEventListener('load', async () => {
   $('#logoSide').src = window.LYSTO_LOGO;
+  new MutationObserver(ponerLogoMovil).observe($('.main'), { childList: true, subtree: true });
+  ponerLogoMovil();
   $$('.nav-item[data-view]').forEach(a => a.addEventListener('click', () => irA(a.dataset.view)));
   $('#drawerOverlay').addEventListener('click', cerrarDrawer);
   $('#modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') cerrarModal(); });
@@ -747,6 +755,18 @@ function aplicarDatos(d) {
   const b = $('#badgeVencidas');
   b.textContent = venc;
   b.classList.toggle('hidden', !venc);
+}
+
+/** Logo chico arriba a la derecha de cada titulo (solo se ve en celular). */
+function ponerLogoMovil() {
+  $$('.page-head').forEach(h => {
+    if (h.querySelector('.logo-movil') || !h.firstElementChild) return;
+    const d = document.createElement('div');
+    d.className = 'logo-movil';
+    d.innerHTML = '<img alt="LYSTO"><span>Mantenimiento</span>';
+    d.firstChild.src = window.LYSTO_LOGO;
+    h.firstElementChild.after(d);
+  });
 }
 
 function irA(vista, opts) {
