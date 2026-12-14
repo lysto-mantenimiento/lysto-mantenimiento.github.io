@@ -3,6 +3,8 @@
 <head>
   <base target="_top">
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LYSTO Mantenimiento</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -332,6 +334,89 @@
     .plan-row .acc { justify-content: flex-start; }
     .kv { grid-template-columns: 1fr; }
     .search input { min-width: 160px; }
+  }
+  .solo-movil { display: none !important; }
+
+  /* ===== Celular ===== */
+  @media (max-width: 700px) {
+    .solo-movil { display: inline-flex !important; }
+    input, select, textarea { font-size: 16px; }
+    .btn { min-height: 44px; }
+    .btn.icon { min-width: 40px; min-height: 40px; justify-content: center; }
+    .btn.sm { min-height: 36px; }
+
+    /* Barra de navegacion abajo */
+    .sidebar {
+      inset: auto 0 0 0; width: 100%; height: calc(62px + env(safe-area-inset-bottom)); flex-direction: row;
+      padding: 4px 4px env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--gris-claro);
+      box-shadow: 0 -4px 16px rgba(0,0,0,.06); align-items: stretch;
+    }
+    .sidebar-logo, .sidebar-sub, #linkPlanilla { display: none !important; }
+    .sidebar nav { flex-direction: row; flex: 4; gap: 2px; }
+    .sidebar-foot { margin: 0; flex: 1; display: flex; }
+    .nav-item, .nav-item.small {
+      flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: 10px;
+      font-size: 10.5px; line-height: 1.1; text-align: center; color: var(--gris);
+    }
+    .nav-item span { display: block !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active { background: var(--rojo-suave); color: var(--rojo-osc); }
+    .nav-item.active .badge { background: var(--rojo); color: #fff; }
+    .badge { position: absolute; top: 2px; right: calc(50% - 22px); font-size: 10px; padding: 0 5px; margin: 0; }
+    .main { margin-left: 0; padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); }
+
+    h1 { font-size: 24px; }
+    .page-head { margin-bottom: 14px; }
+    .page-head .btn.primary { width: 100%; justify-content: center; }
+    .page-head > *, .toolbar { max-width: 100%; min-width: 0; }
+    .seg { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    .seg button { white-space: nowrap; flex: none; }
+
+    /* Filtros de Registros: escondidos detras del boton */
+    .toolbar .search { flex: 1 1 200px; }
+    .toolbar .search input { min-width: 0; width: 100%; }
+    .toolbar > select { flex: 1 1 140px; }
+    .modal-head h2 { font-size: 18px; }
+    .toolbar-reg .search input { min-width: 0; width: 100%; }
+    .toolbar-reg > select, .toolbar-reg > input[type="date"], .toolbar-reg > #fLimpiar { display: none; }
+    .toolbar-reg.abiertos > select, .toolbar-reg.abiertos > input[type="date"] { display: block; width: calc(50% - 4px); min-width: 0; }
+    .toolbar-reg.abiertos > #fEquipo { width: 100%; }
+    .toolbar-reg.abiertos > #fLimpiar { display: inline-flex; }
+
+    /* Registros como tarjetas */
+    #tablaReg .table-wrap { background: transparent; box-shadow: none; overflow: visible; }
+    #tablaReg table, #tablaReg tbody { display: block; }
+    #tablaReg thead { display: none; }
+    #tablaReg tbody tr {
+      display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; background: #fff; border-radius: 12px;
+      box-shadow: var(--sombra); padding: 12px 14px; margin-bottom: 10px;
+    }
+    #tablaReg td { display: block; padding: 0; border: 0; min-width: 0; }
+    #tablaReg td:nth-child(1) { grid-column: 1; grid-row: 1; }
+    #tablaReg td:nth-child(2) { grid-column: 2; grid-row: 1; text-align: right; color: var(--gris); font-size: 13px; }
+    #tablaReg td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; font-weight: 600; }
+    #tablaReg td:nth-child(3)::after { content: attr(title); font-weight: 400; color: var(--gris); margin-left: 6px; font-size: 13px; }
+    #tablaReg td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; }
+    #tablaReg td:nth-child(4) .ellipsis { max-width: none; white-space: normal; }
+    #tablaReg td:nth-child(5) { grid-column: 1; grid-row: 4; }
+    #tablaReg td:nth-child(5)::after { content: ''; }
+    #tablaReg td:nth-child(6) { grid-column: 1; grid-row: 5; color: var(--gris); font-size: 13px; }
+    #tablaReg td:nth-child(7) { display: none; }
+    #tablaReg td:nth-child(8), #tablaReg td:nth-child(9) { display: none; }
+    #tablaReg td.acc { grid-column: 2; grid-row: 4 / span 2; align-self: end; }
+    #tablaReg td[colspan] { grid-column: 1 / -1; }
+    #tablaReg .table-foot { padding: 4px 2px; }
+
+    /* Modales a pantalla completa (menos los chicos) */
+    #modalOverlay { padding: 0; align-items: stretch; }
+    .modal { width: 100%; max-height: none; height: 100%; border-radius: 0; }
+    .modal.sm { height: auto; margin: auto 12px; border-radius: 14px; }
+    .modal-body { flex: 1; }
+    .drawer-head, .modal-head { padding: 14px 16px; }
+    .drawer-body, .modal-body { padding: 16px; }
+    .drawer-foot, .modal-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+    .drawer-foot .btn, .modal-foot .btn { flex: 1; justify-content: center; }
+    .toasts { bottom: calc(76px + env(safe-area-inset-bottom)); left: 12px; right: 12px; }
   }
 </style>
 
@@ -813,8 +898,9 @@ function renderRegistros() {
       <div><h1>Registros</h1><div class="sub">Todos los trabajos hechos a las máquinas</div></div>
       <button class="btn primary ed" onclick="nuevoRegistro()"><i data-lucide="plus"></i>Nuevo trabajo</button>
     </div>
-    <div class="toolbar">
+    <div class="toolbar toolbar-reg${S.filtrosAbiertos ? ' abiertos' : ''}" id="tbReg">
       <div class="search"><i data-lucide="search"></i><input id="fQ" placeholder="Buscar en descripción, componente, ID…" value="${esc(F.q)}"></div>
+      <button class="btn solo-movil" id="btnFiltros"><i data-lucide="sliders-horizontal"></i>Filtros${['equipo', 'tipo', 'categoria', 'estado', 'desde', 'hasta'].filter(k => F[k]).length ? ' (' + ['equipo', 'tipo', 'categoria', 'estado', 'desde', 'hasta'].filter(k => F[k]).length + ')' : ''}</button>
       <select id="fEquipo">${opcionesEquipos(F.equipo, 'Todos los equipos')}</select>
       <select id="fTipo">${opciones(lista('Tipos de trabajo'), F.tipo, 'Todos los tipos')}</select>
       <select id="fCategoria">${opciones(lista('Categorías'), F.categoria, 'Todas las categorías')}</select>
@@ -827,6 +913,11 @@ function renderRegistros() {
   const map = { fQ: 'q', fEquipo: 'equipo', fTipo: 'tipo', fCategoria: 'categoria', fEstado: 'estado', fDesde: 'desde', fHasta: 'hasta' };
   Object.keys(map).forEach(id => $('#' + id).addEventListener(id === 'fQ' ? 'input' : 'change', e => { S.filtros[map[id]] = e.target.value; dibujarTablaRegistros(); }));
   $('#fLimpiar').onclick = () => { S.filtros = { q: '', equipo: '', tipo: '', categoria: '', estado: '', desde: '', hasta: '' }; renderRegistros(); };
+  $('#btnFiltros').onclick = () => { S.filtrosAbiertos = !S.filtrosAbiertos; $('#tbReg').classList.toggle('abiertos', S.filtrosAbiertos); };
+  ['fEquipo', 'fTipo', 'fCategoria', 'fEstado', 'fDesde', 'fHasta'].forEach(id => $('#' + id).addEventListener('change', () => {
+    const n = ['equipo', 'tipo', 'categoria', 'estado', 'desde', 'hasta'].filter(k => S.filtros[k]).length;
+    $('#btnFiltros').lastChild.textContent = 'Filtros' + (n ? ' (' + n + ')' : '');
+  }));
   icons();
   dibujarTablaRegistros();
 }
