@@ -451,6 +451,7 @@ function fFecha(iso) {
   const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : esc(iso);
 }
+function fFechaReg(r) { return r && r.Fecha ? fFecha(r.Fecha) : 'Sin fecha'; }
 function fPesos(n) { return '$ ' + PESOS.format(Number(n) || 0); }
 function fNum(n) { return NUM.format(Number(n) || 0); }
 function num(v) { const n = Number(v); return isNaN(n) ? 0 : n; }
@@ -837,7 +838,9 @@ function registrosFiltrados() {
       .join(' ').toLowerCase().includes(q)));
   const { col, dir } = S.orden;
   const val = x => col === '_costo' ? costoDe(x) : col === '_parada' ? paradaDe(x) : String(x[col] || '');
-  r.sort((a, b) => { const A = val(a), B = val(b); return (A > B ? 1 : A < B ? -1 : 0) * dir || (a.ID < b.ID ? 1 : -1); });
+  r.sort((a, b) => { const A = val(a), B = val(b);
+    if (col === 'Fecha' && (!A || !B) && A !== B) return A ? -1 : 1;
+    return (A > B ? 1 : A < B ? -1 : 0) * dir || (a.ID < b.ID ? 1 : -1); });
   return r;
 }
 
@@ -851,7 +854,7 @@ function dibujarTablaRegistros() {
   const filas = r.map(x => `
     <tr onclick="verRegistro('${esc(x.ID)}')">
       <td><b>${esc(x.ID)}</b></td>
-      <td>${fFecha(x.Fecha)}</td>
+      <td>${fFechaReg(x)}</td>
       <td title="${esc(nombreEq(x['Equipo ID']))}">${esc(x['Equipo ID'])}</td>
       <td><div class="ellipsis" title="${esc(x['Descripción'])}">${esc(x.Componente || x['Descripción'])}</div></td>
       <td>${chipTipo(x.Tipo)}</td>
@@ -892,7 +895,7 @@ function verRegistro(id) {
     </div>
     <div class="modal-body">
       <dl class="kv" style="margin-top:0">
-        ${fila('Fecha', fFecha(r.Fecha))}
+        ${fila('Fecha', fFechaReg(r))}
         ${fila('Componente', esc(r.Componente))}
         ${fila('Categoría', esc(r['Categoría']))}
         ${fila('Prioridad', esc(r.Prioridad))}
@@ -954,7 +957,8 @@ function abrirFormRegistro(r) {
     <div class="drawer-body">
       <form id="fReg" class="form-grid" autocomplete="off" onsubmit="return false">
         <div class="section-title">Qué y dónde</div>
-        <div class="field"><label>Fecha <span class="req">*</span></label><input type="date" name="Fecha" value="${val('Fecha')}" required></div>
+        <div class="field" data-si="confecha"><label>Fecha <span class="req">*</span></label><input type="date" name="Fecha" value="${val('Fecha')}" required></div>
+        <div class="field"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;font-weight:400;cursor:pointer"><input type="checkbox" id="chkSinFecha" ${editando && !r.Fecha ? 'checked' : ''}> Fecha desconocida (trabajo viejo)</label></div>
         <div class="field"><label>Equipo <span class="req">*</span></label><select name="Equipo ID" required>${opcionesEquipos(r['Equipo ID'], 'Elegí un equipo…')}</select></div>
         <div class="field"><label>Tipo <span class="req">*</span></label><select name="Tipo" required>${opciones(lista('Tipos de trabajo'), r.Tipo, 'Elegí…')}</select></div>
         <div class="field"><label>Categoría</label><select name="Categoría">${opciones(lista('Categorías'), r['Categoría'], '—')}</select></div>
@@ -999,14 +1003,18 @@ function abrirFormRegistro(r) {
     $$('[data-si="correctivo"]', f).forEach(x => x.classList.toggle('hidden', tipo !== 'Correctivo'));
     $$('[data-si="paro"]', f).forEach(x => x.classList.toggle('hidden', paro !== 'Sí'));
     $$('[data-si="externo"]', f).forEach(x => x.classList.toggle('hidden', !/externo/i.test(por)));
-    $$('[data-si="terminado"]', f).forEach(x => x.classList.toggle('hidden', est !== 'Terminado'));
-    if (est === 'Terminado' && !f['Fecha de cierre'].value) f['Fecha de cierre'].value = S.hoy;
+    const sinF = $('#chkSinFecha').checked;
+    $$('[data-si="confecha"]', f).forEach(x => x.classList.toggle('hidden', sinF));
+    $$('[data-si="terminado"]', f).forEach(x => x.classList.toggle('hidden', est !== 'Terminado' || sinF));
+    if (est === 'Terminado' && !sinF && !f['Fecha de cierre'].value) f['Fecha de cierre'].value = S.hoy;
+    if (!sinF && !f['Fecha'].value) f['Fecha'].value = S.hoy;
     // Sugerencias de componente según el equipo
     const e = equipo(f['Equipo ID'].value);
     const comps = e ? String(e['Componentes principales'] || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean) : [];
     $('#dlComp').innerHTML = comps.map(c => `<option value="${esc(c)}">`).join('');
   };
   ['Tipo', '¿Paró producción?', 'Estado', 'Realizado por', 'Equipo ID'].forEach(n => f[n].addEventListener('change', actualizar));
+  $('#chkSinFecha').addEventListener('change', actualizar);
   actualizar();
 
   // Fotos: arrastrar / elegir
@@ -1061,7 +1069,10 @@ async function guardarFormRegistro(original) {
   if (f['Estado'].value === 'Terminado') req.push('Fecha de cierre');
   if (!validarForm(f, req)) return toast('Completá los campos obligatorios.', 'error');
   const datos = leerForm(f);
-  if (datos.Estado === 'Terminado' && datos['Fecha de cierre'] < datos.Fecha) return toast('La fecha de cierre no puede ser anterior a la del trabajo.', 'error');
+  const sinF = $('#chkSinFecha').checked;
+  datos['Sin fecha'] = sinF ? 'Sí' : '';
+  if (sinF) { datos.Fecha = ''; datos['Fecha de cierre'] = ''; }
+  if (!sinF && datos.Estado === 'Terminado' && datos['Fecha de cierre'] < datos.Fecha) return toast('La fecha de cierre no puede ser anterior a la del trabajo.', 'error');
   if (original.ID) datos.ID = original.ID;
   const btn = $('#btnGuardarReg');
   await conCarga(btn, async () => {
@@ -1226,7 +1237,7 @@ function renderHojaVida(id) {
       <div class="card"><div class="card-title"><h3>Línea de tiempo</h3></div>
         ${s.regs.length ? `<div class="timeline">${s.regs.map(r => `
           <div class="tl-item ${esc(r.Tipo)}" onclick="verRegistro('${esc(r.ID)}')">
-            <div class="tl-date">${fFecha(r.Fecha)} · ${esc(r.ID)} ${chipTipo(r.Tipo)} ${chipEstado(r.Estado)}</div>
+            <div class="tl-date">${fFechaReg(r)} · ${esc(r.ID)} ${chipTipo(r.Tipo)} ${chipEstado(r.Estado)}</div>
             <div class="tl-title">${esc(r.Componente || r['Categoría'] || '')}</div>
             <div class="tl-body">${esc(r['Descripción'])}${r['Trabajo realizado'] ? '<br><span class="muted">→ ' + esc(r['Trabajo realizado']) + '</span>' : ''}</div>
             ${costoDe(r) || paradaDe(r) ? `<div class="small muted" style="margin-top:3px">${costoDe(r) ? fPesos(costoDe(r)) : ''}${costoDe(r) && paradaDe(r) ? ' · ' : ''}${paradaDe(r) ? fNum(paradaDe(r)) + ' h de parada' : ''}</div>` : ''}
@@ -1321,7 +1332,7 @@ function imprimirHojaVida(id) {
     <div class="p-stats"><div>Trabajos<b>${s.regs.length}</b></div><div>Costo acumulado<b>${fPesos(s.costo)}</b></div><div>Horas de parada<b>${fNum(s.parada)} h</b></div></div>
     <h3>Historial de trabajos</h3>
     <table><thead><tr><th>Fecha</th><th>ID</th><th>Tipo</th><th>Componente</th><th>Descripción / trabajo realizado</th><th>Estado</th><th>Costo</th><th>Parada</th></tr></thead>
-    <tbody>${regs.map(r => `<tr><td>${fFecha(r.Fecha)}</td><td>${esc(r.ID)}</td><td>${esc(r.Tipo)}</td><td>${esc(r.Componente)}</td>
+    <tbody>${regs.map(r => `<tr><td>${fFechaReg(r)}</td><td>${esc(r.ID)}</td><td>${esc(r.Tipo)}</td><td>${esc(r.Componente)}</td>
       <td>${esc(r['Descripción'])}${r['Trabajo realizado'] ? '<br><i>' + esc(r['Trabajo realizado']) + '</i>' : ''}</td><td>${esc(r.Estado)}</td>
       <td>${costoDe(r) ? fPesos(costoDe(r)) : ''}</td><td>${paradaDe(r) ? fNum(paradaDe(r)) + ' h' : ''}</td></tr>`).join('') || '<tr><td colspan="8">Sin trabajos registrados.</td></tr>'}</tbody></table>
     ${s.plan.length ? `<h3 style="margin-top:16px">Plan preventivo</h3><table><thead><tr><th>Tarea</th><th>Frecuencia</th><th>Última</th><th>Próxima</th><th>Estado</th></tr></thead>
