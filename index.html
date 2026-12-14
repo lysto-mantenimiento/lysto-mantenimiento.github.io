@@ -337,10 +337,13 @@
   }
   .solo-movil { display: none !important; }
   .logo-movil { display: none; }
+  .solo-movil-txt { display: none; }
 
   /* ===== Celular ===== */
   @media (max-width: 700px) {
     .solo-movil { display: inline-flex !important; }
+    .no-movil { display: none !important; }
+    .nav-item .solo-movil-txt { display: inline; }
     input, select, textarea { font-size: 16px; }
     .btn { min-height: 44px; }
     .btn.icon { min-width: 40px; min-height: 40px; justify-content: center; }
@@ -359,7 +362,7 @@
       flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: 10px;
       font-size: 10.5px; line-height: 1.1; text-align: center; color: var(--gris);
     }
-    .nav-item span { display: block !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-item > span { display: block !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .nav-item svg { width: 22px; height: 22px; }
     .nav-item.active { background: var(--rojo-suave); color: var(--rojo-osc); }
     .nav-item.active .badge { background: var(--rojo); color: #fff; }
@@ -370,6 +373,8 @@
     .page-head { margin-bottom: 14px; }
     .page-head .btn.primary { width: 100%; justify-content: center; }
     .page-head > *, .toolbar { max-width: 100%; min-width: 0; }
+    .charts > *, .grid > * { min-width: 0; }
+    .chart-box canvas { max-width: 100% !important; }
     .page-head { flex-wrap: wrap; align-items: flex-start; }
     .page-head > div:first-child { flex: 1 1 0; }
     .logo-movil { display: flex; flex-direction: column; align-items: center; flex: none; order: 0; margin-top: -2px; }
@@ -436,7 +441,7 @@
       <nav>
         <a class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Inicio</span></a>
         <a class="nav-item" data-view="registros"><i data-lucide="clipboard-list"></i><span>Registros</span></a>
-        <a class="nav-item" data-view="equipos"><i data-lucide="factory"></i><span>Equipos</span></a>
+        <a class="nav-item" data-view="equipos"><i data-lucide="factory"></i><span><span class="no-movil">Equipos / Instalaciones</span><span class="solo-movil-txt">Equipos / Inst.</span></span></a>
         <a class="nav-item" data-view="plan"><i data-lucide="calendar-check"></i><span>Plan preventivo</span>
           <b class="badge hidden" id="badgeVencidas">0</b></a>
       </nav>
@@ -921,7 +926,7 @@ function renderRegistros() {
     <div class="toolbar toolbar-reg${S.filtrosAbiertos ? ' abiertos' : ''}" id="tbReg">
       <div class="search"><i data-lucide="search"></i><input id="fQ" placeholder="Buscar en descripción, componente, ID…" value="${esc(F.q)}"></div>
       <button class="btn solo-movil" id="btnFiltros"><i data-lucide="sliders-horizontal"></i>Filtros${['equipo', 'tipo', 'categoria', 'estado', 'desde', 'hasta'].filter(k => F[k]).length ? ' (' + ['equipo', 'tipo', 'categoria', 'estado', 'desde', 'hasta'].filter(k => F[k]).length + ')' : ''}</button>
-      <select id="fEquipo">${opcionesEquipos(F.equipo, 'Todos los equipos')}</select>
+      <select id="fEquipo">${opcionesEquipos(F.equipo, 'Todos los equipos / instalaciones')}</select>
       <select id="fTipo">${opciones(lista('Tipos de trabajo'), F.tipo, 'Todos los tipos')}</select>
       <select id="fCategoria">${opciones(lista('Categorías'), F.categoria, 'Todas las categorías')}</select>
       <select id="fEstado">${opciones(lista('Estados de registro'), F.estado, 'Todos los estados')}</select>
@@ -1096,7 +1101,7 @@ function abrirFormRegistro(r) {
         <div class="section-title">Qué y dónde</div>
         <div class="field" data-si="confecha"><label>Fecha <span class="req">*</span></label><input type="date" name="Fecha" value="${val('Fecha')}" required></div>
         <div class="field"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;font-weight:400;cursor:pointer"><input type="checkbox" id="chkSinFecha" ${editando && !r.Fecha ? 'checked' : ''}> Fecha desconocida (trabajo viejo)</label></div>
-        <div class="field"><label>Equipo <span class="req">*</span></label><select name="Equipo ID" required>${opcionesEquipos(r['Equipo ID'], 'Elegí un equipo…')}</select></div>
+        <div class="field"><label>Equipo / instalación <span class="req">*</span></label><select name="Equipo ID" required>${opcionesEquipos(r['Equipo ID'], 'Elegí un equipo o instalación…')}</select></div>
         <div class="field"><label>Tipo <span class="req">*</span></label><select name="Tipo" required>${opciones(lista('Tipos de trabajo'), r.Tipo, 'Elegí…')}</select></div>
         <div class="field"><label>Categoría</label><select name="Categoría">${opciones(lista('Categorías'), r['Categoría'], '—')}</select></div>
         <div class="field"><label>Componente</label><input name="Componente" list="dlComp" value="${val('Componente')}" placeholder="Ej. sensor de temperatura"><datalist id="dlComp"></datalist></div>
@@ -1293,11 +1298,11 @@ function renderEquipos() {
   const v = $('#view-equipos');
   v.innerHTML = `<div class="modo-banner"><i data-lucide="eye"></i>Estás en modo solo lectura. <a onclick="pedirClave()">Activar edición</a></div>
     <div class="page-head">
-      <div><h1>Equipos</h1><div class="sub">${S.equipos.length} equipos e instalaciones</div></div>
-      <button class="btn primary ed" onclick="formEquipo()"><i data-lucide="plus"></i>Nuevo equipo</button>
+      <div><h1>Equipos / Instalaciones</h1><div class="sub">${S.equipos.length} equipos e instalaciones</div></div>
+      <button class="btn primary ed" onclick="formEquipo()"><i data-lucide="plus"></i>Nuevo equipo / instalación</button>
     </div>
     <div class="toolbar">
-      <div class="search"><i data-lucide="search"></i><input id="eqQ" placeholder="Buscar equipo…" value="${esc(S.eqFiltro.q)}"></div>
+      <div class="search"><i data-lucide="search"></i><input id="eqQ" placeholder="Buscar equipo o instalación…" value="${esc(S.eqFiltro.q)}"></div>
       <select id="eqEtapa">${opciones(lista('Etapas'), S.eqFiltro.etapa, 'Todas las etapas')}</select>
     </div>
     <div class="grid eq-grid" id="eqGrid"></div>`;
@@ -1341,7 +1346,7 @@ function renderHojaVida(id) {
   const kv = (k, val) => val ? `<dt>${k}</dt><dd>${esc(val)}</dd>` : '';
   v.innerHTML = `<div class="modo-banner"><i data-lucide="eye"></i>Estás en modo solo lectura. <a onclick="pedirClave()">Activar edición</a></div>
     <div class="page-head">
-      <div><a class="small" onclick="S.eqAbierto=null;renderEquipos()"><i data-lucide="chevron-left"></i>Equipos</a>
+      <div><a class="small" onclick="S.eqAbierto=null;renderEquipos()"><i data-lucide="chevron-left"></i>Equipos / Instalaciones</a>
         <h1 style="margin-top:4px">${esc(e.Nombre)}</h1><div class="sub">${esc(e.ID)} · ${esc(e['Etapa / Zona'])} · ${esc(e.Tipo)}</div></div>
       <div class="toolbar" style="margin:0">
         <button class="btn" onclick="imprimirHojaVida('${esc(id)}')"><i data-lucide="printer"></i>Imprimir hoja de vida</button>
@@ -1405,7 +1410,7 @@ function formEquipo(id) {
   const val = k => esc(e[k] || '');
   let fotoNueva = null;
   abrirModal(`
-    <div class="modal-head"><h2>${id ? 'Editar ' + esc(id) : 'Nuevo equipo'}</h2><button class="btn icon ghost" onclick="cerrarModal()"><i data-lucide="x"></i></button></div>
+    <div class="modal-head"><h2>${id ? 'Editar ' + esc(id) : 'Nuevo equipo / instalación'}</h2><button class="btn icon ghost" onclick="cerrarModal()"><i data-lucide="x"></i></button></div>
     <div class="modal-body">
       <form id="fEq" class="form-grid" onsubmit="return false" autocomplete="off">
         <div class="field"><label>ID <span class="req">*</span></label><input name="ID" value="${val('ID')}" ${id ? 'disabled' : ''} placeholder="Ej. MES-01" style="text-transform:uppercase"></div>
@@ -1598,7 +1603,7 @@ function formTarea(id, equipoId) {
     <div class="modal-head"><h2>${id ? 'Editar tarea ' + esc(id) : 'Nueva tarea preventiva'}</h2><button class="btn icon ghost" onclick="cerrarModal()"><i data-lucide="x"></i></button></div>
     <div class="modal-body">
       <form id="fTarea" class="form-grid" onsubmit="return false" autocomplete="off">
-        <div class="field"><label>Equipo <span class="req">*</span></label><select name="Equipo ID">${opcionesEquipos(p['Equipo ID'], 'Elegí un equipo…')}</select></div>
+        <div class="field"><label>Equipo / instalación <span class="req">*</span></label><select name="Equipo ID">${opcionesEquipos(p['Equipo ID'], 'Elegí un equipo o instalación…')}</select></div>
         <div class="field"><label>Frecuencia (días) <span class="req">*</span></label><input type="number" min="1" step="1" name="Frecuencia (días)" value="${val('Frecuencia (días)')}"></div>
         <div class="field full"><label>Tarea <span class="req">*</span></label><input name="Tarea" value="${val('Tarea')}"></div>
         <div class="field full"><label>Instrucciones / valores de referencia</label><textarea name="Instrucciones" rows="3">${val('Instrucciones')}</textarea></div>
