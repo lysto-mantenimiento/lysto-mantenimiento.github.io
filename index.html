@@ -335,6 +335,52 @@
     .kv { grid-template-columns: 1fr; }
     .search input { min-width: 160px; }
   }
+
+  /* ===== Tablero ===== */
+  .kanban { display: grid; grid-template-columns: repeat(var(--ncol), minmax(250px, 1fr)); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 4px; }
+  .kcol { border-radius: 14px; padding: 10px; min-height: 160px; transition: box-shadow .15s; }
+  .kcol.c-azul { background: #EAF1F8; } .kcol.c-amarillo { background: #FFF6DA; } .kcol.c-verde { background: #E8F5EC; } .kcol.c-gris { background: #EFEFF1; }
+  .kcol.sobre { box-shadow: inset 0 0 0 2px var(--rojo); }
+  .kcol-head { display: flex; align-items: center; gap: 8px; padding: 4px 4px 10px; font-family: Poppins; font-size: 14px; }
+  .kcol-head > svg:first-child { width: 18px; height: 18px; }
+  .c-azul .kcol-head > svg:first-child { color: var(--azul); } .c-amarillo .kcol-head > svg:first-child { color: #B88A00; } .c-verde .kcol-head > svg:first-child { color: var(--verde); }
+  .kcount { background: #fff; border-radius: 999px; padding: 0 9px; font: 600 12px Inter; color: var(--gris); }
+  .kchev { display: none; }
+  .kadd { margin-left: auto; width: 30px; height: 30px; padding: 0; justify-content: center; background: rgba(255,255,255,.7); }
+  .kcol-body { display: flex; flex-direction: column; gap: 10px; min-height: 60px; }
+  .kcard { background: #fff; border-radius: 12px; box-shadow: var(--sombra); padding: 12px 13px; cursor: pointer; border-left: 4px solid transparent; transition: transform .12s, box-shadow .12s; }
+  .kcard:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 8px 20px rgba(0,0,0,.08); }
+  .kcard[draggable] { cursor: grab; }
+  .kcard.arrastrando { opacity: .45; }
+  .kc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  .kc-id { font: 600 11.5px Inter; color: var(--gris); background: var(--fondo); border-radius: 6px; padding: 2px 7px; }
+  .kc-prio { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 9px; background: var(--fondo); color: var(--gris); }
+  .kc-prio.p-Urgente { background: var(--rojo); color: #fff; } .kc-prio.p-Alta { background: var(--rojo-suave); color: var(--rojo-osc); }
+  .kc-prio.p-Media { background: #FFF5D6; color: #8A6A00; } .kc-prio.p-Baja { background: #E6EDF4; color: var(--azul); }
+  .kc-tit { font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kc-eq { display: flex; gap: 6px; align-items: flex-start; color: var(--gris); font-size: 12.5px; margin-top: 6px; }
+  .kc-eq svg { width: 14px; height: 14px; margin-top: 1px; }
+  .kc-eq span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kc-eq b { color: var(--texto); font-weight: 600; }
+  .kc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 9px; font-size: 12px; color: var(--gris); }
+  .kc-meta > span:not(.chip) { display: inline-flex; align-items: center; gap: 4px; }
+  .kc-meta svg { width: 13px; height: 13px; }
+  .kc-meta .chip { font-size: 11px; padding: 1px 8px; }
+  .kc-acc { margin-top: 10px; }
+  .kc-acc .btn { width: 100%; justify-content: center; }
+  .solo-movil-blk { display: none; }
+  .kplan { border-left-color: var(--verde); background: #FBFEFC; }
+  .kplan.venc { border-left-color: var(--rojo); background: #FFFBFA; }
+  .kc-plan { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--verde); }
+  .kc-plan svg { width: 13px; height: 13px; }
+  .kplan.venc .kc-dias { color: var(--rojo-osc); font-weight: 600; }
+  .kplan.porv .kc-dias { color: #8A6A00; font-weight: 600; }
+  .kvacio { text-align: center; color: var(--gris); font-size: 13px; padding: 22px 8px; border: 1.5px dashed rgba(0,0,0,.1); border-radius: 10px; }
+  .knota { text-align: center; color: var(--gris); font-size: 11.5px; padding: 2px 4px 4px; }
+  .mover-lista { display: flex; flex-direction: column; gap: 10px; }
+  .kmover { justify-content: flex-start; font-weight: 600; border: 0; }
+  .kmover.c-azul { background: #EAF1F8; color: var(--azul); } .kmover.c-amarillo { background: #FFF6DA; color: #8A6A00; } .kmover.c-verde { background: #E8F5EC; color: var(--verde); }
+  .tab-filtros .search input { min-width: 260px; }
   .solo-movil { display: none !important; }
   .logo-movil { display: none; }
   .solo-movil-txt { display: none; }
@@ -344,6 +390,19 @@
     .solo-movil { display: inline-flex !important; }
     .no-movil { display: none !important; }
     .nav-item .solo-movil-txt { display: inline; }
+    .kanban { grid-template-columns: minmax(0, 1fr); overflow: visible; gap: 12px; }
+    .kcol, .kcard { min-width: 0; }
+    .kcol { min-height: 0; }
+    .kcol-head { cursor: pointer; padding-bottom: 8px; }
+    .kchev { display: inline; width: 16px; height: 16px; color: var(--gris); transition: transform .15s; }
+    .kcol.cerrada .kchev { transform: rotate(-90deg); }
+    .kcol.cerrada .kcol-body { display: none; }
+    .kcol.cerrada .kcol-head { padding-bottom: 4px; }
+    .solo-movil-blk { display: block; }
+    body.solo-lectura .solo-movil-blk.ed { display: none !important; }
+    .tab-filtros .search { flex: 1 1 100%; }
+    .tab-filtros .search input { min-width: 0; width: 100%; }
+    .tab-filtros select { flex: 1 1 100%; }
     input, select, textarea { font-size: 16px; }
     .btn { min-height: 44px; }
     .btn.icon { min-width: 40px; min-height: 40px; justify-content: center; }
@@ -356,7 +415,7 @@
       box-shadow: 0 -4px 16px rgba(0,0,0,.06); align-items: stretch;
     }
     .sidebar-logo, .sidebar-sub, #linkPlanilla { display: none !important; }
-    .sidebar nav { flex-direction: row; flex: 4; gap: 2px; }
+    .sidebar nav { flex-direction: row; flex: 5; gap: 2px; }
     .sidebar-foot { margin: 0; flex: 1; display: flex; }
     .nav-item, .nav-item.small {
       flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: 10px;
@@ -439,21 +498,23 @@
       <div class="sidebar-logo"><img id="logoSide" alt="LYSTO"></div>
       <div class="sidebar-sub">Mantenimiento</div>
       <nav>
-        <a class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Inicio</span></a>
+        <a class="nav-item active" data-view="tablero"><i data-lucide="square-kanban"></i><span>Inicio</span></a>
+        <a class="nav-item" data-view="dashboard"><i data-lucide="chart-column"></i><span>Dashboard</span></a>
         <a class="nav-item" data-view="registros"><i data-lucide="clipboard-list"></i><span>Registros</span></a>
         <a class="nav-item" data-view="equipos"><i data-lucide="factory"></i><span><span class="no-movil">Equipos / Instalaciones</span><span class="solo-movil-txt">Equipos / Inst.</span></span></a>
-        <a class="nav-item" data-view="plan"><i data-lucide="calendar-check"></i><span>Plan preventivo</span>
+        <a class="nav-item" data-view="plan"><i data-lucide="calendar-check"></i><span><span class="no-movil">Plan preventivo</span><span class="solo-movil-txt">Plan</span></span>
           <b class="badge hidden" id="badgeVencidas">0</b></a>
       </nav>
       <div class="sidebar-foot">
-        <a id="btnModo" class="nav-item small" onclick="alternarModo()"><i data-lucide="lock"></i><span>Activar edición</span></a>
+        <a id="btnModo" class="nav-item small" onclick="alternarModo()"><i data-lucide="lock"></i><span><span class="no-movil">Activar edición</span><span class="solo-movil-txt">Editar</span></span></a>
         <a id="linkPlanilla" class="nav-item small" target="_blank" rel="noopener"><i data-lucide="sheet"></i><span>Abrir planilla</span></a>
       </div>
     </aside>
 
     <!-- Contenido -->
     <main class="main">
-      <section class="view active" id="view-dashboard"></section>
+      <section class="view active" id="view-tablero"></section>
+      <section class="view" id="view-dashboard"></section>
       <section class="view" id="view-registros"></section>
       <section class="view" id="view-equipos"></section>
       <section class="view" id="view-plan"></section>
@@ -495,7 +556,7 @@ window.LYSTO_FAVICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACA
 const S = {
   hoy: '', config: { listas: {}, diasAviso: 7 },
   equipos: [], registros: [], plan: [],
-  vista: 'dashboard', periodo: 'mes', dash: null, charts: {},
+  vista: 'tablero', tab: { q: '', tipo: '', etapa: '' }, tabCerradas: {}, periodo: 'mes', dash: null, charts: {},
   filtros: { q: '', equipo: '', tipo: '', categoria: '', estado: '', desde: '', hasta: '' },
   orden: { col: 'Fecha', dir: -1 },
   eqFiltro: { q: '', etapa: '' }, eqAbierto: null,
@@ -668,7 +729,9 @@ function actualizarModo() {
   document.body.classList.toggle('solo-lectura', !puedeEditar());
   const b = $('#btnModo');
   if (S.esDueno) { b.classList.add('hidden'); return; }
-  b.innerHTML = S.clave ? '<i data-lucide="lock-open"></i><span>Salir de edición</span>' : '<i data-lucide="lock"></i><span>Activar edición</span>';
+  b.innerHTML = S.clave
+    ? '<i data-lucide="lock-open"></i><span><span class="no-movil">Salir de edición</span><span class="solo-movil-txt">Salir</span></span>'
+    : '<i data-lucide="lock"></i><span><span class="no-movil">Activar edición</span><span class="solo-movil-txt">Editar</span></span>';
   icons();
 }
 
@@ -742,7 +805,7 @@ window.addEventListener('load', async () => {
     aplicarDatos(await run('getDatosApp'));
     if (S.urlPlanilla) $('#linkPlanilla').href = S.urlPlanilla; else $('#linkPlanilla').classList.add('hidden');
     actualizarModo();
-    irA('dashboard');
+    irA('tablero');
   } catch (e) {
     $('#splash').innerHTML = `<div class="empty"><i data-lucide="alert-triangle"></i><b>No se pudieron cargar los datos</b>${esc(errMsg(e))}<br><br><button class="btn primary" onclick="location.reload()">Reintentar</button></div>`;
     icons();
@@ -778,6 +841,7 @@ function irA(vista, opts) {
   S.vista = vista;
   $$('.nav-item[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === vista));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + vista));
+  if (vista === 'tablero') renderTablero();
   if (vista === 'dashboard') renderDashboard();
   if (vista === 'registros') renderRegistros();
   if (vista === 'equipos') { if (!(opts && opts.keep)) S.eqAbierto = null; renderEquipos(); }
@@ -787,10 +851,200 @@ function irA(vista, opts) {
 
 /** Vuelve a dibujar la vista actual después de guardar algo. */
 function refrescar() {
+  if (S.vista === 'tablero') renderTablero();
   if (S.vista === 'dashboard') renderDashboard();
   if (S.vista === 'registros') renderRegistros();
   if (S.vista === 'equipos') renderEquipos();
   if (S.vista === 'plan') renderPlan();
+}
+
+
+/* =====================================================================
+ * TABLERO (Inicio): trabajos por estado, como tarjetas
+ * ===================================================================== */
+
+const TAB_COLOR = { 'Pendiente': 'azul', 'En curso': 'amarillo', 'Terminado': 'verde' };
+const TAB_ICONO = { 'Pendiente': 'inbox', 'En curso': 'loader', 'Terminado': 'circle-check' };
+const PRIO_ORDEN = { 'Urgente': 0, 'Alta': 1, 'Media': 2, 'Baja': 3 };
+
+function esMovil() { return window.matchMedia('(max-width: 700px)').matches; }
+
+function renderTablero() {
+  const v = $('#view-tablero');
+  const tipos = lista('Tipos de trabajo');
+  const etapas = [...new Set(S.equipos.map(e => e['Etapa / Zona']).filter(Boolean))].sort();
+  v.innerHTML = `<div class="modo-banner"><i data-lucide="eye"></i>Estás en modo solo lectura. <a onclick="pedirClave()">Activar edición</a></div>
+    <div class="page-head">
+      <div><h1>Inicio</h1><div class="sub">Tablero de trabajos de mantenimiento</div></div>
+      <button class="btn primary ed" onclick="nuevoRegistro({ Estado: 'Pendiente' })"><i data-lucide="plus"></i>Nuevo trabajo</button>
+    </div>
+    <div class="toolbar tab-filtros">
+      <div class="search"><i data-lucide="search"></i><input id="tabQ" placeholder="Buscar trabajo, equipo o persona…" value="${esc(S.tab.q)}"></div>
+      <div class="seg" id="tabTipo">${[['', 'Todos']].concat(tipos.map(t => [t, t])).map(([k, l]) => `<button data-t="${esc(k)}" class="${S.tab.tipo === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+      ${etapas.length ? `<select id="tabEtapa">${opciones(etapas, S.tab.etapa, 'Todas las etapas')}</select>` : ''}
+    </div>
+    <div id="tabBody"></div>`;
+  $('#tabQ').addEventListener('input', e => { S.tab.q = e.target.value; dibujarTablero(); });
+  $$('#tabTipo button').forEach(b => b.onclick = () => { S.tab.tipo = b.dataset.t; $$('#tabTipo button').forEach(x => x.classList.toggle('on', x === b)); dibujarTablero(); });
+  if ($('#tabEtapa')) $('#tabEtapa').onchange = e => { S.tab.etapa = e.target.value; dibujarTablero(); };
+  dibujarTablero();
+}
+
+function tabPasaFiltro(eqId, tipo, textos) {
+  const e = equipo(eqId);
+  if (S.tab.tipo && tipo !== S.tab.tipo) return false;
+  if (S.tab.etapa && (!e || e['Etapa / Zona'] !== S.tab.etapa)) return false;
+  const q = S.tab.q.trim().toLowerCase();
+  return !q || textos.concat([eqId, e ? e.Nombre : '']).join(' ').toLowerCase().includes(q);
+}
+
+function dibujarTablero() {
+  const base = lista('Estados de registro');
+  const estados = (base.length ? base : ['Pendiente', 'En curso', 'Terminado']).slice();
+  S.registros.forEach(r => { if (r.Estado && !estados.includes(r.Estado)) estados.push(r.Estado); });
+  const editar = puedeEditar() && !esMovil();
+  const fechaRef = r => r['Fecha de cierre'] || r.Fecha || '';
+  const regs = S.registros.filter(r => {
+    if (!tabPasaFiltro(r['Equipo ID'], r.Tipo, [r.ID, r['Descripción'], r.Componente, r['Realizado por'], r['Nombre externo'], r['Categoría']])) return false;
+    if (r.Estado === 'Terminado') { const d = diasHasta(fechaRef(r)); return d !== null && d >= -30; }
+    return true;
+  });
+  const plan = S.plan.filter(p => p.Activa !== 'No' && (p.Estado === 'Vencida' || p.Estado === 'Por vencer') &&
+    tabPasaFiltro(p['Equipo ID'], 'Preventivo', [p.ID, p.Tarea, p.Responsable, p.Instrucciones]))
+    .sort((a, b) => String(a['Próxima fecha']).localeCompare(String(b['Próxima fecha'])));
+  const colPlan = estados.includes('Pendiente') ? 'Pendiente' : estados[0];
+
+  const ordenar = (a, b, est) => {
+    if (est === 'Terminado') return String(fechaRef(b)).localeCompare(String(fechaRef(a)));
+    const pa = PRIO_ORDEN[a.Prioridad] ?? 9, pb = PRIO_ORDEN[b.Prioridad] ?? 9;
+    if (pa !== pb) return pa - pb;
+    if (!a.Fecha !== !b.Fecha) return a.Fecha ? -1 : 1;
+    return String(b.Fecha).localeCompare(String(a.Fecha));
+  };
+
+  const tarjeta = r => {
+    const fotos = fotosDe(r).length;
+    const quien = r['Realizado por'] === 'Técnico externo' && r['Nombre externo'] ? r['Nombre externo'] : r['Realizado por'];
+    return `<div class="kcard" data-id="${esc(r.ID)}" ${editar ? 'draggable="true"' : ''} onclick="verRegistro('${esc(r.ID)}')">
+      <div class="kc-top"><span class="kc-id">${esc(r.ID)}</span>${r.Prioridad ? `<span class="kc-prio p-${esc(r.Prioridad)}">${esc(r.Prioridad)}</span>` : ''}</div>
+      <div class="kc-tit">${esc(r['Descripción'] || r.Componente)}</div>
+      <div class="kc-eq"><i data-lucide="factory"></i><span><b>${esc(r['Equipo ID'])}</b> ${esc(nombreEq(r['Equipo ID']))}${r.Componente ? ' · ' + esc(r.Componente) : ''}</span></div>
+      <div class="kc-meta">${chipTipo(r.Tipo)}
+        <span><i data-lucide="calendar"></i>${r.Estado === 'Terminado' && r['Fecha de cierre'] ? fFecha(r['Fecha de cierre']) : fFechaReg(r)}</span>
+        ${quien ? `<span><i data-lucide="user"></i>${esc(quien)}</span>` : ''}
+        ${fotos ? `<span title="${fotos} foto${fotos > 1 ? 's' : ''}"><i data-lucide="image"></i>${fotos}</span>` : ''}</div>
+      <div class="kc-acc ed solo-movil-blk"><button class="btn sm" onclick="event.stopPropagation();menuMover('${esc(r.ID)}')"><i data-lucide="arrow-right-left"></i>Mover a…</button></div>
+    </div>`;
+  };
+
+  const tarjetaPlan = p => `<div class="kcard kplan ${p.Estado === 'Vencida' ? 'venc' : 'porv'}" onclick="verTareaPlan('${esc(p.ID)}')">
+      <div class="kc-top"><span class="kc-id">${esc(p.ID)}</span><span class="kc-plan"><i data-lucide="calendar-check"></i>Preventivo del plan</span></div>
+      <div class="kc-tit">${esc(p.Tarea)}</div>
+      <div class="kc-eq"><i data-lucide="factory"></i><span><b>${esc(p['Equipo ID'])}</b> ${esc(nombreEq(p['Equipo ID']))}</span></div>
+      <div class="kc-meta"><span class="kc-dias"><i data-lucide="${p.Estado === 'Vencida' ? 'alert-triangle' : 'clock'}"></i>${textoDias(p)}</span>
+        ${p['Próxima fecha'] ? `<span><i data-lucide="calendar"></i>${fFecha(p['Próxima fecha'])}</span>` : ''}
+        ${p.Responsable ? `<span><i data-lucide="user"></i>${esc(p.Responsable)}</span>` : ''}</div>
+      <div class="kc-acc ed"><button class="btn sm ok" onclick="event.stopPropagation();marcarHecho('${esc(p.ID)}')"><i data-lucide="check"></i>Marcar como hecho</button></div>
+    </div>`;
+
+  $('#tabBody').innerHTML = `<div class="kanban" style="--ncol:${estados.length}">${estados.map(est => {
+    const items = regs.filter(r => r.Estado === est).sort((a, b) => ordenar(a, b, est));
+    const pl = est === colPlan ? plan : [];
+    const n = items.length + pl.length;
+    const cerrada = S.tabCerradas[est];
+    return `<div class="kcol c-${TAB_COLOR[est] || 'gris'} ${cerrada ? 'cerrada' : ''}" data-est="${esc(est)}">
+      <div class="kcol-head" onclick="if(esMovil()){S.tabCerradas['${esc(est)}']=!S.tabCerradas['${esc(est)}'];this.parentNode.classList.toggle('cerrada')}">
+        <i data-lucide="${TAB_ICONO[est] || 'circle'}"></i><b>${esc(est)}</b><span class="kcount">${n}</span>
+        <i data-lucide="chevron-down" class="kchev"></i>
+        <button class="btn icon ghost kadd" title="Nuevo trabajo en ${esc(est)}" onclick="event.stopPropagation();nuevoEnEstado('${esc(est)}')"><i data-lucide="plus"></i></button>
+      </div>
+      <div class="kcol-body">
+        ${pl.map(tarjetaPlan).join('')}${items.map(tarjeta).join('')}
+        ${n ? '' : `<div class="kvacio">${S.tab.q || S.tab.tipo || S.tab.etapa ? 'Nada con estos filtros' : 'Sin trabajos'}</div>`}
+        ${est === 'Terminado' ? '<div class="knota">Últimos 30 días · lo anterior está en Registros</div>' : ''}
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+
+  if (editar) activarArrastre();
+  icons();
+}
+
+function activarArrastre() {
+  $$('#tabBody .kcard[draggable]').forEach(c => {
+    c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('arrastrando'); });
+    c.addEventListener('dragend', () => { c.classList.remove('arrastrando'); $$('.kcol.sobre').forEach(x => x.classList.remove('sobre')); });
+  });
+  $$('#tabBody .kcol').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; col.classList.add('sobre'); });
+    col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('sobre'); });
+    col.addEventListener('drop', e => {
+      e.preventDefault(); col.classList.remove('sobre');
+      const id = e.dataTransfer.getData('text/plain');
+      if (id) moverRegistro(id, col.dataset.est);
+    });
+  });
+}
+
+function nuevoEnEstado(est) {
+  nuevoRegistro({ Estado: est, 'Fecha de cierre': est === 'Terminado' ? S.hoy : '' });
+}
+
+function menuMover(id) {
+  if (sinPermiso()) return;
+  const r = S.registros.find(x => x.ID === id);
+  if (!r) return;
+  const base = lista('Estados de registro');
+  const estados = (base.length ? base : ['Pendiente', 'En curso', 'Terminado']).filter(e => e !== r.Estado);
+  abrirModal(`
+    <div class="modal-head"><div><h2>Mover ${esc(r.ID)}</h2><div class="muted small">Ahora está en: ${esc(r.Estado)}</div></div><button class="btn icon ghost" onclick="cerrarModal()"><i data-lucide="x"></i></button></div>
+    <div class="modal-body mover-lista">${estados.map(e => `<button class="btn kmover c-${TAB_COLOR[e] || 'gris'}" onclick="cerrarModal();moverRegistro('${esc(r.ID)}','${esc(e)}')"><i data-lucide="${TAB_ICONO[e] || 'circle'}"></i>${esc(e)}</button>`).join('')}</div>`, true);
+}
+
+async function moverRegistro(id, nuevo) {
+  if (sinPermiso()) return;
+  const r = S.registros.find(x => x.ID === id);
+  if (!r || r.Estado === nuevo) return;
+  const antes = { Estado: r.Estado, cierre: r['Fecha de cierre'] };
+  const datos = Object.assign({}, r);
+  ['_fila', 'Creado', 'Modificado', 'Eliminado', 'Fotos'].forEach(k => delete datos[k]);
+  const sinF = !r.Fecha;
+  datos['Sin fecha'] = sinF ? 'Sí' : '';
+  datos.Estado = nuevo;
+  if (nuevo === 'Terminado' && !sinF && !datos['Fecha de cierre']) datos['Fecha de cierre'] = r.Fecha > S.hoy ? r.Fecha : S.hoy;
+  if (nuevo !== 'Terminado') datos['Fecha de cierre'] = '';
+  r.Estado = nuevo; r['Fecha de cierre'] = datos['Fecha de cierre'];
+  if (S.vista === 'tablero') dibujarTablero();
+  try {
+    const res = await runEd('guardarRegistro', datos);
+    aplicarDatos(res.datos);
+    toast(`${id} movido a ${nuevo}`);
+  } catch (e) {
+    r.Estado = antes.Estado; r['Fecha de cierre'] = antes.cierre;
+    toast(errMsg(e), 'error');
+  }
+  if (S.vista === 'tablero') dibujarTablero();
+}
+
+function verTareaPlan(id) {
+  const p = S.plan.find(x => x.ID === id);
+  if (!p) return;
+  const fila = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  abrirModal(`
+    <div class="modal-head"><div><h2>${esc(p.ID)} · ${esc(p['Equipo ID'])}</h2><div class="muted small">${esc(nombreEq(p['Equipo ID']))}</div></div>
+      <div style="display:flex;gap:6px;align-items:center">${semaforoPlan(p.Estado)}<button class="btn icon ghost" onclick="cerrarModal()"><i data-lucide="x"></i></button></div></div>
+    <div class="modal-body"><dl class="kv" style="margin-top:0">
+      ${fila('Tarea', esc(p.Tarea))}
+      ${fila('Instrucciones', esc(p.Instrucciones))}
+      ${fila('Frecuencia', p['Frecuencia (días)'] ? 'cada ' + esc(p['Frecuencia (días)']) + ' días' : '')}
+      ${fila('Última realización', p['Última realización'] ? fFecha(p['Última realización']) : 'Nunca')}
+      ${fila('Próxima fecha', p['Próxima fecha'] ? fFecha(p['Próxima fecha']) + ' · ' + textoDias(p) : textoDias(p))}
+      ${fila('Responsable', esc(p.Responsable))}
+    </dl></div>
+    <div class="modal-foot">
+      <button class="btn ed" onclick="cerrarModal();formTarea('${esc(p.ID)}')"><i data-lucide="pencil"></i>Editar tarea</button>
+      <button class="btn ok ed" onclick="marcarHecho('${esc(p.ID)}')"><i data-lucide="check"></i>Marcar como hecho</button>
+    </div>`);
 }
 
 /* =====================================================================
@@ -802,7 +1056,7 @@ function renderDashboard() {
   const per = [['mes', 'Mes actual'], ['3m', 'Últimos 3 meses'], ['6m', 'Últimos 6 meses'], ['12m', 'Últimos 12 meses'], ['anio', 'Año']];
   v.innerHTML = `<div class="modo-banner"><i data-lucide="eye"></i>Estás en modo solo lectura. <a onclick="pedirClave()">Activar edición</a></div>
     <div class="page-head">
-      <div><h1>Inicio</h1><div class="sub">Estado del mantenimiento de la planta</div></div>
+      <div><h1>Dashboard</h1><div class="sub">Estado del mantenimiento de la planta</div></div>
       <div class="toolbar" style="margin:0">
         <div class="seg" id="segPeriodo">${per.map(([k, l]) => `<button data-p="${k}" class="${S.periodo === k ? 'on' : ''}">${l}</button>`).join('')}</div>
         <button class="btn primary ed" onclick="nuevoRegistro()"><i data-lucide="plus"></i>Nuevo trabajo</button>
@@ -1086,6 +1340,8 @@ function editarRegistro(id, cerrar) {
 }
 
 function abrirFormRegistro(r) {
+  r = Object.assign({}, r);
+  if (r.Estado !== 'Terminado' && !r.ID) r['Fecha de cierre'] = '';
   S.fotosNuevas = [];
   const editando = !!r.ID;
   const tarea = r['Plan preventivo ID'] ? S.plan.find(p => p.ID === r['Plan preventivo ID']) : null;
